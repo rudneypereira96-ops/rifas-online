@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rifa Profissional</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>🎟️ Rifa Online</h1>
+
+<input type="text" id="nome" placeholder="Seu nome">
+
+<div class="grid">
+{% for num in numeros %}
+    <div class="numero {% if num[1] %}ocupado{% endif %}" 
+         onclick="comprar({{ num[0] }})">
+        {{ num[0] }}
+        {% if num[1] %}
+            <span class="nome">{{ num[1] }}</span>
+        {% endif %}
+    </div>
+{% endfor %}
+</div>
+
+<button onclick="sortear()">🎲 Sortear</button>
+
+<script>
+function comprar(numero){
+    let nome = document.getElementById("nome").value
+
+    if(!nome){
+        alert("Digite seu nome")
+        return
+    }
+
+    fetch('/comprar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `numero=${numero}&nome=${nome}`
+    }).then(()=> location.reload())
+}
+
+function sortear(){
+    fetch('/sortear', {method: 'POST'})
+    .then(res => res.json())
+    .then(data => {
+        if(data.erro){
+            alert(data.erro)
+        } else {
+            alert("Vencedor: " + data.nome + " - Nº " + data.numero)
+        }
+    })
+}
+</script>
+
+</body>
+</html>
